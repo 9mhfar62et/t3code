@@ -3,6 +3,7 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import { withoutThreadGroups } from "@t3tools/client-runtime/state/thread-groups";
 import {
   buildThreadListV2Items,
   buildThreadListV2ListItems,
@@ -427,7 +428,11 @@ function ChatsContent() {
       : environmentThreadShells.navigationThreadShellsAtom,
   );
   const launching = useAtomValue(launchingChatsAtom);
-  const threads = useMemo(() => withLaunchingThreads(shells, launching), [shells, launching]);
+  const threadGroupsEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.threadGroupsEnabled);
+  const threads = useMemo(() => {
+    const listed = withLaunchingThreads(shells, launching);
+    return threadGroupsEnabled ? listed : withoutThreadGroups(listed);
+  }, [shells, launching, threadGroupsEnabled]);
   const allPendingTasks = useAtomValue(pendingTasksAtom);
   const pendingOrder = useAtomValue(pendingThreadOrderAtom);
   const projects = useAtomValue(environmentProjects.projectsAtom);

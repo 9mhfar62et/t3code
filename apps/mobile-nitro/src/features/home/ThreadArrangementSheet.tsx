@@ -4,6 +4,7 @@ import {
   sortInboxThreadsByReturn,
   sortWorkingThreadsBySend,
 } from "@t3tools/client-runtime/state/thread-inbox";
+import { withoutThreadGroups } from "@t3tools/client-runtime/state/thread-groups";
 import {
   getThreadListV2OrderedSection,
   THREAD_LIST_SETTLED_INITIAL_COUNT,
@@ -197,13 +198,18 @@ export function ThreadArrangementSheet() {
   const m = useMessages();
   const navigation = useNavigation();
   const insets = useSafeArea("top", "bottom", "left", "right");
-  const threads = useAtomValue(environmentThreadShells.navigationThreadShellsAtom);
+  const shells = useAtomValue(environmentThreadShells.navigationThreadShellsAtom);
   const configs = useAtomValue(environmentServerConfigsAtom);
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const pendingOrder = useAtomValue(pendingThreadOrderAtom);
   const dropBusy = useAtomValue(threadDropBusyAtom);
   const workingShelfEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.workingShelfEnabled);
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
+  const threadGroupsEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.threadGroupsEnabled);
+  const threads = useMemo(
+    () => (threadGroupsEnabled ? shells : withoutThreadGroups(shells)),
+    [shells, threadGroupsEnabled],
+  );
   const now = useThreadListNow(threads);
   const [expanded, setExpanded] = useState({ snoozed: false, settled: false });
   const [settledVisibleCount, setSettledVisibleCount] = useState(THREAD_LIST_SETTLED_INITIAL_COUNT);
