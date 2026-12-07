@@ -288,6 +288,8 @@ const Preferences = Schema.Struct({
   microphones: Schema.Array(MicrophoneEntrySchema),
   /** Whether iOS Live Activities / Android ongoing agent activity updates are enabled. */
   liveActivitiesEnabled: Schema.Boolean,
+  /** Whether haptic ticks play while assistant replies stream in. */
+  streamingHapticsEnabled: Schema.Boolean,
   /** Fill usage limit bars from 0% to 100% used instead of draining remaining allowance. */
   usageLimitsShowUsed: Schema.Boolean,
 });
@@ -334,6 +336,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   connectDevicesSeenThrough: {},
   microphones: [],
   liveActivitiesEnabled: true,
+  streamingHapticsEnabled: false,
   usageLimitsShowUsed: false,
 };
 
@@ -512,6 +515,11 @@ export function decodePreferences(raw: string | undefined): Preferences {
       Schema.Boolean,
       record.liveActivitiesEnabled,
       DEFAULT_PREFERENCES.liveActivitiesEnabled,
+    ),
+    streamingHapticsEnabled: fieldOr(
+      Schema.Boolean,
+      record.streamingHapticsEnabled,
+      DEFAULT_PREFERENCES.streamingHapticsEnabled,
     ),
     usageLimitsShowUsed: fieldOr(
       Schema.Boolean,
